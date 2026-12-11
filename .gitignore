@@ -7,3 +7,6 @@ __pycache__/
 node_modules/
 .DS_Store
 dist/
+artifacts/
+test-results/
+playwright-report/

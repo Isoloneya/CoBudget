@@ -49,7 +49,10 @@ def update_category(
     membership: BudgetMember = Depends(get_budget_member(required_role=BudgetRole.OWNER)),
 ):
     category = _get_category_in_budget(db, budget_id, category_id)
-    return category_service.update_category(db, category, name=payload.name, limit_amount=payload.limit_amount)
+    return category_service.update_category(
+        db, category, name=payload.name, limit_amount=payload.limit_amount,
+        clear_limit="limit_amount" in payload.model_fields_set and payload.limit_amount is None,
+    )
 
 
 @router.delete("/{category_id}", response_model=CategoryOut)

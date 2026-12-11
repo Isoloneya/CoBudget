@@ -24,10 +24,10 @@ def list_for_budget(db: Session, budget_id: str, include_archived: bool = False)
     return query.order_by(Category.name).all()
 
 
-def update(db: Session, category: Category, name: str | None, limit_amount: Decimal | None) -> Category:
+def update(db: Session, category: Category, name: str | None, limit_amount: Decimal | None, *, clear_limit: bool = False) -> Category:
     if name is not None:
         category.name = name
-    if limit_amount is not None:
+    if limit_amount is not None or clear_limit:
         category.limit_amount = limit_amount
     db.commit()
     db.refresh(category)

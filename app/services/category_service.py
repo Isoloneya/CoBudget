@@ -20,11 +20,11 @@ def list_categories(db: Session, budget_id: str) -> list[Category]:
 
 
 def update_category(
-    db: Session, category: Category, name: str | None, limit_amount: Decimal | None
+    db: Session, category: Category, name: str | None, limit_amount: Decimal | None, *, clear_limit: bool = False
 ) -> Category:
     if limit_amount is not None and category.type == EntryType.INCOME:
         raise InvalidCategoryLimitError()
-    return category_repository.update(db, category, name=name, limit_amount=limit_amount)
+    return category_repository.update(db, category, name=name, limit_amount=limit_amount, clear_limit=clear_limit)
 
 
 def archive_category(db: Session, category: Category) -> Category:
