@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import jwt
+from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 from app.core.config import settings
@@ -26,4 +26,7 @@ def create_access_token(subject: str) -> str:
 def decode_access_token(token: str) -> str:
     """Decode a JWT and return the user id stored in `sub`. Raises jose.JWTError if invalid."""
     payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-    return payload["sub"]
+    subject = payload.get("sub")
+    if not subject:
+        raise JWTError("Missing subject")
+    return subject

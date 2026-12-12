@@ -12,11 +12,14 @@ def get_membership(db: Session, budget_id: str, user_id: str) -> BudgetMember | 
     )
 
 
-def create(db: Session, budget_id: str, user_id: str, role: BudgetRole) -> BudgetMember:
+def create(db: Session, budget_id: str, user_id: str, role: BudgetRole, *, commit: bool = True) -> BudgetMember:
     member = BudgetMember(budget_id=budget_id, user_id=user_id, role=role)
     db.add(member)
-    db.commit()
-    db.refresh(member)
+    if commit:
+        db.commit()
+        db.refresh(member)
+    else:
+        db.flush()
     return member
 
 

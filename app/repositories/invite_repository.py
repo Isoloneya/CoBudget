@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.models.invite import Invite
@@ -22,3 +23,11 @@ def mark_used(db: Session, invite: Invite) -> Invite:
     db.commit()
     db.refresh(invite)
     return invite
+
+
+def claim(db: Session, invite_id: str) -> bool:
+    """Атомарно позначає запрошення використаним (без commit). False, якщо його вже забрали."""
+    result = db.execute(
+        update(Invite).where(Invite.id == invite_id, Invite.used.is_(False)).values(used=True)
+    )
+    return result.rowcount == 1

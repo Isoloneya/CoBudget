@@ -1,6 +1,7 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -35,6 +36,18 @@ def accept_invite(db: Session, token: str, user_id: str) -> BudgetMember:
     if budget_member_repository.get_membership(db, invite.budget_id, user_id):
         raise AlreadyMemberError()
 
-    member = budget_member_repository.create(db, budget_id=invite.budget_id, user_id=user_id, role=BudgetRole.MEMBER)
-    invite_repository.mark_used(db, invite)
+    # Одноразове запрошення «забираємо» атомарним UPDATE, а учасника додаємо в тій самій транзакції:
+    # так два одночасні запити не можуть обидва прийняти те саме запрошення.
+    try:
+        if not invite_repository.claim(db, invite.id):
+            db.rollback()
+            raise InvalidInviteTokenError()
+        member = budget_member_repository.create(
+            db, budget_id=invite.budget_id, user_id=user_id, role=BudgetRole.MEMBER, commit=False
+        )
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AlreadyMemberError()
+    db.refresh(member)
     return member

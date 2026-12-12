@@ -27,6 +27,14 @@ async function transaction(page: Page, amount: string, category: string, comment
 test('real API: registration, budgeting, transactions, categories, invitation and mobile', async ({ page, browser }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', event => {
+      console.error(`CSP violation: ${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  page.on('console', entry => {
+    if (entry.type() === 'error') errors.push(entry.text());
+  });
   await register(page, `owner-${Date.now()}@example.com`);
   await createBudget(page, 'Сімейний бюджет');
   await transaction(page, '45000', 'Зарплата', 'Зарплата за грудень');

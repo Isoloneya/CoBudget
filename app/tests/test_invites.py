@@ -36,3 +36,11 @@ def test_member_cannot_create_invite(client, owner_headers, budget_id, make_user
 
     response = client.post(f"/budgets/{budget_id}/invites", headers=member_headers)
     assert response.status_code == 403
+
+def test_invite_claim_is_atomic(client, db_session, owner_headers, budget_id):
+    """Другий claim того самого запрошення не має спрацювати."""
+    from app.repositories import invite_repository
+    invite = client.post(f"/budgets/{budget_id}/invites", headers=owner_headers).json()
+    stored = invite_repository.get_by_token(db_session, invite["token"])
+    assert invite_repository.claim(db_session, stored.id) is True
+    assert invite_repository.claim(db_session, stored.id) is False

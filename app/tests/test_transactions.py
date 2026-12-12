@@ -20,7 +20,7 @@ def test_transaction_type_is_derived_from_category(client, owner_headers, budget
 
 def test_transaction_date_cannot_be_in_future(client, owner_headers, budget_id):
     groceries_id = _category_id(client, owner_headers, budget_id, "Продукти")
-    tomorrow = str(date.today() + timedelta(days=1))
+    tomorrow = str(date.today() + timedelta(days=2))
 
     response = client.post(
         f"/budgets/{budget_id}/transactions",
@@ -118,3 +118,40 @@ def test_summary_reflects_balance_and_over_limit_status(client, owner_headers, b
 
     groceries_summary = next(c for c in summary["categories"] if c["id"] == groceries_id)
     assert groceries_summary["status"] == "over"
+
+
+def test_transaction_for_tomorrow_utc_is_allowed_for_users_ahead_of_utc(client, owner_headers, budget_id):
+    """Користувач у Києві після півночі вже живе в «завтра» за UTC."""
+    from datetime import datetime, timezone
+    groceries_id = _category_id(client, owner_headers, budget_id, "Продукти")
+    tomorrow_utc = str(datetime.now(timezone.utc).date() + timedelta(days=1))
+    response = client.post(
+        f"/budgets/{budget_id}/transactions",
+        json={"amount": 100, "category_id": groceries_id, "txn_date": tomorrow_utc},
+        headers=owner_headers,
+    )
+    assert response.status_code == 201
+
+
+def test_transaction_amount_rejects_too_many_decimals_and_overflow(client, owner_headers, budget_id):
+    groceries_id = _category_id(client, owner_headers, budget_id, "Продукти")
+    for bad_amount in ("10.123", "1000000000000"):
+        response = client.post(
+            f"/budgets/{budget_id}/transactions",
+            json={"amount": bad_amount, "category_id": groceries_id, "txn_date": str(date.today())},
+            headers=owner_headers,
+        )
+        assert response.status_code == 422, bad_amount
+
+
+def test_search_treats_percent_and_underscore_literally(client, owner_headers, budget_id):
+    groceries_id = _category_id(client, owner_headers, budget_id, "Продукти")
+    for comment in ("знижка 50%", "звичайна покупка"):
+        client.post(
+            f"/budgets/{budget_id}/transactions",
+            json={"amount": 10, "category_id": groceries_id, "txn_date": str(date.today()), "comment": comment},
+            headers=owner_headers,
+        )
+    page = client.get(f"/budgets/{budget_id}/transactions", params={"search": "%"}, headers=owner_headers).json()
+    assert page["total"] == 1
+    assert page["items"][0]["comment"] == "знижка 50%"

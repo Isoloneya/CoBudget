@@ -64,7 +64,8 @@ def list_for_budget(
     if author_id:
         query = query.filter(Transaction.user_id == author_id)
     if search:
-        query = query.filter(Transaction.comment.ilike(f"%{search}%"))
+        escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.filter(Transaction.comment.ilike(f"%{escaped}%", escape="\\"))
 
     total = query.with_entities(func.count(Transaction.id)).scalar()
 
