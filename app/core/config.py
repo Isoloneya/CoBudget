@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     INVITE_TOKEN_EXPIRE_DAYS: int = 7
 
+    RATE_LIMIT_ENABLED: bool = True
+
     @model_validator(mode="after")
     def _check_production_secret(self):
         deployed = self.ENVIRONMENT == "production" or bool(os.environ.get("VERCEL"))

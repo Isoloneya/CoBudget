@@ -460,7 +460,7 @@ dist/
 | alembic | міграції бази даних |
 | pydantic / pydantic-settings | валідація даних, конфігурація через змінні середовища |
 | passlib[bcrypt] | хешування паролів |
-| python-jose | генерація та перевірка JWT |
+| PyJWT | генерація та перевірка JWT |
 | psycopg2-binary | драйвер PostgreSQL |
 | pytest | тестування |
 

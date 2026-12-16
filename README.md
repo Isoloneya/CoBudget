@@ -41,7 +41,7 @@
 | Backend | Python, FastAPI |
 | ORM / міграції | SQLAlchemy, Alembic |
 | База даних | PostgreSQL (production), SQLite (розробка) |
-| Автентифікація | JWT (python-jose), bcrypt (passlib) |
+| Автентифікація | JWT (PyJWT), bcrypt |
 | Frontend | TypeScript (strict), HTML, CSS, ES modules |
 | Тестування | pytest, Playwright (браузер + справжній API) |
 

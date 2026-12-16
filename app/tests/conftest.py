@@ -1,3 +1,9 @@
+import os
+
+# Налаштування читаються під час імпорту app: без цих значень тести падають на чистій машині без .env.
+os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
+os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-production-use")
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -5,9 +11,24 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import models  # noqa: F401
+from app.core.config import settings
+from app.core.rate_limit import limiter
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def _rate_limit_off_by_default(monkeypatch):
+    # Усі тести ходять з однієї «адреси», тож без цього вони впиралися б у ліміт реєстрацій.
+    monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", False)
+    limiter.reset()
+
+
+@pytest.fixture()
+def throttling(monkeypatch):
+    monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", True)
+    limiter.reset()
 
 
 @pytest.fixture()

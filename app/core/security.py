@@ -1,21 +1,27 @@
 from datetime import datetime, timedelta, timezone
 
-from jose import JWTError, jwt
-from passlib.context import CryptContext
+import bcrypt
+import jwt
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# bcrypt використовує лише перші 72 байти пароля. passlib мовчки обрізав довші паролі, а bcrypt >= 5 кидає
+# ValueError (тобто реєстрація та вхід дали б 500). Обрізаємо явно: хеші наявних користувачів лишаються чинними.
+_BCRYPT_MAX_BYTES = 72
+
+
+def _secret(plain_password: str) -> bytes:
+    return plain_password.encode("utf-8")[:_BCRYPT_MAX_BYTES]
 
 
 def hash_password(plain_password: str) -> str:
-    return pwd_context.hash(plain_password)
+    return bcrypt.hashpw(_secret(plain_password), bcrypt.gensalt()).decode("ascii")
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
     try:
-        return pwd_context.verify(plain_password, password_hash)
-    except ValueError:  # напр. passlib PasswordSizeError для надто довгого пароля
+        return bcrypt.checkpw(_secret(plain_password), password_hash.encode("ascii"))
+    except ValueError:  # некоректний формат хеша
         return False
 
 
@@ -27,9 +33,9 @@ def create_access_token(subject: str) -> str:
 
 
 def decode_access_token(token: str) -> str:
-    """Decode a JWT and return the user id stored in `sub`. Raises jose.JWTError if invalid."""
+    """Decode a JWT and return the user id stored in `sub`. Raises jwt.PyJWTError if invalid."""
     payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     subject = payload.get("sub")
     if not subject:
-        raise JWTError("Missing subject")
+        raise jwt.InvalidTokenError("Missing subject")
     return subject

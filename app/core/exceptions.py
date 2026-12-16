@@ -21,6 +21,12 @@ class InvalidCredentialsError(AppError):
     message = "Невірна пошта або пароль"
 
 
+class TooManyRequestsError(AppError):
+    status_code = 429
+    code = "TOO_MANY_REQUESTS"
+    message = "Забагато спроб. Спробуйте трохи пізніше."
+
+
 class EmailAlreadyExistsError(AppError):
     status_code = 409
     code = "EMAIL_ALREADY_EXISTS"

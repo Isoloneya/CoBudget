@@ -1,6 +1,6 @@
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError
+import jwt
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import BudgetNotFoundError, ForbiddenError, UnauthorizedError
@@ -16,7 +16,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     try:
         user_id = decode_access_token(token)
-    except JWTError:
+    except jwt.PyJWTError:
         raise UnauthorizedError()
 
     user = user_repository.get_by_id(db, user_id)
