@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import ForbiddenError
 from app.routers.deps import get_budget_member
 from app.db.session import get_db
 from app.models.budget_member import BudgetMember, BudgetRole
@@ -41,6 +42,9 @@ def remove_member(
     budget_id: str,
     user_id: str,
     db: Session = Depends(get_db),
-    membership: BudgetMember = Depends(get_budget_member(required_role=BudgetRole.OWNER)),
+    membership: BudgetMember = Depends(get_budget_member()),
 ):
+    # Власник може видалити будь-кого; учасник — лише себе (вийти з бюджету).
+    if membership.role != BudgetRole.OWNER and user_id != membership.user_id:
+        raise ForbiddenError()
     member_service.remove_member(db, budget_id, user_id)

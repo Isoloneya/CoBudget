@@ -26,8 +26,10 @@ def list_user_budgets(db: Session, user: User) -> list[tuple[Budget, BudgetRole]
     return [(m.budget, m.role) for m in memberships]
 
 
-def update_budget(db: Session, budget: Budget, name: str | None, description: str | None) -> Budget:
-    return budget_repository.update(db, budget, name=name, description=description)
+def update_budget(db: Session, budget: Budget, changes: dict) -> Budget:
+    """`changes` містить лише передані поля; description=None очищає опис, name=None ігнорується."""
+    changes = {key: value for key, value in changes.items() if not (key == "name" and value is None)}
+    return budget_repository.update(db, budget, **changes)
 
 
 def delete_budget(db: Session, budget: Budget) -> None:

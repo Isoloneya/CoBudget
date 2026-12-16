@@ -4,6 +4,9 @@ from decimal import Decimal
 from pydantic import BaseModel, Field, field_validator
 
 from app.models.category import EntryType
+from app.schemas.common import optional_text, reject_explicit_null
+
+Comment = optional_text(255)
 
 
 def _latest_allowed_date() -> date_type:
@@ -15,7 +18,7 @@ class TransactionCreate(BaseModel):
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
     category_id: str
     txn_date: date_type
-    comment: str | None = Field(default=None, max_length=255)
+    comment: Comment = None
 
     @field_validator("txn_date")
     @classmethod
@@ -29,7 +32,13 @@ class TransactionUpdate(BaseModel):
     amount: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
     category_id: str | None = None
     txn_date: date_type | None = None
-    comment: str | None = Field(default=None, max_length=255)
+    comment: Comment = None
+
+    @field_validator("amount", "category_id", "txn_date", mode="before")
+    @classmethod
+    def required_when_present(cls, value, info):
+        # Поле можна не передавати, але явний null для обов'язкових полів — помилка.
+        return reject_explicit_null(value, info.field_name)
 
     @field_validator("txn_date")
     @classmethod

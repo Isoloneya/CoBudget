@@ -72,8 +72,9 @@ def list_for_budget(
     sort_column = {"txn_date": Transaction.txn_date, "amount": Transaction.amount}.get(
         sort_by, Transaction.txn_date
     )
-    sort_column = sort_column.desc() if order == "desc" else sort_column.asc()
-    query = query.order_by(sort_column)
+    direction = (lambda column: column.desc()) if order == "desc" else (lambda column: column.asc())
+    # Додаткові ключі роблять порядок детермінованим, щоб записи не дублювались і не губились між сторінками.
+    query = query.order_by(direction(sort_column), direction(Transaction.created_at), direction(Transaction.id))
 
     items = query.offset((page - 1) * page_size).limit(page_size).all()
     return items, total
@@ -81,8 +82,7 @@ def list_for_budget(
 
 def update(db: Session, transaction: Transaction, **fields) -> Transaction:
     for key, value in fields.items():
-        if value is not None:
-            setattr(transaction, key, value)
+        setattr(transaction, key, value)
     db.commit()
     db.refresh(transaction)
     return transaction

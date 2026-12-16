@@ -15,11 +15,9 @@ def get_by_id(db: Session, budget_id: str) -> Budget | None:
     return db.query(Budget).filter(Budget.id == budget_id).first()
 
 
-def update(db: Session, budget: Budget, name: str | None, description: str | None) -> Budget:
-    if name is not None:
-        budget.name = name
-    if description is not None:
-        budget.description = description
+def update(db: Session, budget: Budget, **fields) -> Budget:
+    for key, value in fields.items():
+        setattr(budget, key, value)
     db.commit()
     db.refresh(budget)
     return budget

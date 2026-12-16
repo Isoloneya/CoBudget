@@ -87,10 +87,7 @@ def update_transaction(
         transaction,
         current_user_id=membership.user_id,
         role=membership.role,
-        amount=payload.amount,
-        category_id=payload.category_id,
-        txn_date=payload.txn_date,
-        comment=payload.comment,
+        changes=payload.model_dump(exclude_unset=True),
     )
 
 

@@ -13,7 +13,10 @@ def hash_password(plain_password: str) -> str:
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
-    return pwd_context.verify(plain_password, password_hash)
+    try:
+        return pwd_context.verify(plain_password, password_hash)
+    except ValueError:  # напр. passlib PasswordSizeError для надто довгого пароля
+        return False
 
 
 def create_access_token(subject: str) -> str:

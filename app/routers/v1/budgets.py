@@ -69,7 +69,7 @@ def update_budget(
     db: Session = Depends(get_db),
     membership: BudgetMember = Depends(get_budget_member(required_role=BudgetRole.OWNER)),
 ):
-    budget = budget_service.update_budget(db, membership.budget, payload.name, payload.description)
+    budget = budget_service.update_budget(db, membership.budget, payload.model_dump(exclude_unset=True))
     return BudgetOut(
         id=budget.id,
         name=budget.name,

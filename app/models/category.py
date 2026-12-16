@@ -17,7 +17,7 @@ class Category(Base):
     __tablename__ = "categories"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    budget_id: Mapped[str] = mapped_column(ForeignKey("budgets.id", ondelete="CASCADE"), nullable=False)
+    budget_id: Mapped[str] = mapped_column(ForeignKey("budgets.id", ondelete="CASCADE"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     type: Mapped[EntryType] = mapped_column(Enum(EntryType, native_enum=False, length=20), nullable=False)
     limit_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)

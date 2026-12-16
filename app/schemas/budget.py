@@ -1,17 +1,21 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+
+from app.schemas.common import Name, optional_text
+
+Description = optional_text(500)
 
 
 class BudgetCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
+    name: Name
+    description: Description = None
 
 
 class BudgetUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=100)
-    description: str | None = Field(default=None, max_length=500)
+    name: Name | None = None
+    description: Description = None
 
 
 class BudgetOut(BaseModel):

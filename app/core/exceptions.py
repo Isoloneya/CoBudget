@@ -57,6 +57,12 @@ class InvalidCategoryLimitError(AppError):
     message = "Ліміт не застосовується до категорій доходу"
 
 
+class CategoryAlreadyExistsError(AppError):
+    status_code = 409
+    code = "CATEGORY_ALREADY_EXISTS"
+    message = "Категорія з такою назвою вже існує в цьому бюджеті"
+
+
 class CategoryArchivedError(AppError):
     status_code = 400
     code = "CATEGORY_ARCHIVED"

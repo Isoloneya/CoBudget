@@ -1,3 +1,5 @@
+import os
+
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,10 +21,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _check_production_secret(self):
-        if self.ENVIRONMENT == "production" and (
+        deployed = self.ENVIRONMENT == "production" or bool(os.environ.get("VERCEL"))
+        if deployed and (
             len(self.SECRET_KEY) < 32 or self.SECRET_KEY.startswith("change-me")
         ):
-            raise ValueError("SECRET_KEY у production має бути випадковим рядком від 32 символів")
+            raise ValueError("SECRET_KEY у production/Vercel має бути випадковим рядком від 32 символів")
         return self
 
 
